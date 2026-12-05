@@ -9,6 +9,7 @@ TagManager:
   - pickup
   - water
   - key
+  - hint
   layers:
   - Default
   - TransparentFX

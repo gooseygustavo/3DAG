@@ -9,50 +9,100 @@ public class PickupCollect : MonoBehaviour
     // Holds the images
     public static RawImage hud;
 
-    // Battery sprites
-    [SerializeField] Texture pickup1Tex;
-    [SerializeField] Texture pickup2Tex;
-    [SerializeField] Texture pickup3Tex;
-    [SerializeField] Texture pickup4Tex;
-    [SerializeField] Texture pickup0Tex;
+    // Battery textures
+    [SerializeField] private Texture pickup0Tex;
+    [SerializeField] private Texture pickup1Tex;
+    [SerializeField] private Texture pickup2Tex;
+    [SerializeField] private Texture pickup3Tex;
+    [SerializeField] private Texture pickup4Tex;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // Object revealed at target pickup count
+    [SerializeField] private GameObject objectToReveal;
+    [SerializeField] private int pickupsToReveal = 4;
+
     void Start()
     {
-        // Find the GameObject
-        hud = gameObject.GetComponentInChildren<RawImage>();  
+        // Reset pickup counter at start of scene
+        pickupAmount = 0;
 
-        // Hide the Image on Start
-        hud.enabled = false; 
+        // Find the RawImage HUD component
+        hud = GetComponentInChildren<RawImage>();
 
-        // Set initial pickup amount
-        pickupAmount = 0; 
+        // Hide the HUD image on Start
+        if (hud != null)
+        {
+            hud.enabled = false;
+            if (pickup0Tex != null)
+            {
+                hud.texture = pickup0Tex;
+            }
+        }
+
+        // Hide the target object on Start
+        if (objectToReveal != null)
+        {
+            objectToReveal.SetActive(false);
+        }
     }
 
-    // Update is called once per frame
+    private bool hasShownFourPickupHint = false;
+    private float hintDisplayDuration = 5f;
+
     void Update()
     {
-        if(pickupAmount == 1)
+        if (hud != null)
         {
-            hud.texture = pickup1Tex;
+            if (pickupAmount == 1)
+            {
+                ApplyTexture(pickup1Tex, true);
+            }
+            else if (pickupAmount == 2)
+            {
+                ApplyTexture(pickup2Tex, true);
+            }
+            else if (pickupAmount == 3)
+            {
+                ApplyTexture(pickup3Tex, true);
+            }
+            else if (pickupAmount >= 4)
+            {
+                ApplyTexture(pickup4Tex, true);
 
-            hud.enabled = true;
+                if (!hasShownFourPickupHint)
+                {
+                    hasShownFourPickupHint = true;
+                    TextHints.message = "This should be everything I need. I can go back home now.";
+                    TextHints.textOn = true;
+                    StartCoroutine(HideHintAfterSeconds(hintDisplayDuration));
+                }
+            }
+            else
+            {
+                ApplyTexture(pickup0Tex, hud.enabled);
+            }
         }
-        else if(pickupAmount == 2)
+
+        if (objectToReveal != null && pickupAmount >= pickupsToReveal && !objectToReveal.activeSelf)
         {
-            hud.texture = pickup2Tex;
+            objectToReveal.SetActive(true);
         }
-        else if(pickupAmount == 3)
+    }
+
+    private System.Collections.IEnumerator HideHintAfterSeconds(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        TextHints.textOn = false;
+    }
+
+    private void ApplyTexture(Texture targetTex, bool enableHud)
+    {
+        if (hud == null) return;
+
+        if (targetTex != null)
         {
-            hud.texture = pickup3Tex;
+            hud.texture = targetTex;
         }
-        else if(pickupAmount == 4)
-        {
-            hud.texture = pickup4Tex;
-        }
-        else
-        {
-            hud.texture = pickup0Tex;
-        }
+
+        hud.enabled = enableHud;
     }
 }

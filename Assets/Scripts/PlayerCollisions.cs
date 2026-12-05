@@ -34,6 +34,7 @@ public class PlayerCollisions : MonoBehaviour
     {
         doorAnimator = door.GetComponent<Animator>();
         audio = GetComponent<AudioSource>();
+
     }
 
     // Update is called once per frame
@@ -62,12 +63,10 @@ public class PlayerCollisions : MonoBehaviour
         {
           // print("Door hit");
           OpenDoor(); 
-         
-          PickupCollect.hud.enabled = false;
         }
         else if(hit.gameObject.CompareTag("houseDoor") && UnlockDoor.unlockDoor < 1)
         {
-            PickupCollect.hud.enabled = true;
+            
 
             TextHints.message = "The door is locked. I need to find a key.";
 
@@ -132,6 +131,7 @@ public class PlayerCollisions : MonoBehaviour
             audio.PlayOneShot(pickupCollectSound);
 
             Destroy(coll.gameObject);
+            PickupCollect.hud.enabled = true;
         }
         if (coll.gameObject.CompareTag("key"))
         {
@@ -140,6 +140,9 @@ public class PlayerCollisions : MonoBehaviour
             audio.PlayOneShot(pickupCollectSound);
 
             Destroy(coll.gameObject);
+
+            TextHints.message = "I found the key for the door.";
+            TextHints.textOn = true;
         }
     }
 
