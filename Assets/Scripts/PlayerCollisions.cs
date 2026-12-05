@@ -58,18 +58,18 @@ public class PlayerCollisions : MonoBehaviour
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
          // Check if the player hits an object with the houseDoor tag
-        if(hit.gameObject.CompareTag("houseDoor") && PickupCollect.pickupAmount >= 4)
+        if(hit.gameObject.CompareTag("houseDoor") && UnlockDoor.unlockDoor >= 1)
         {
           // print("Door hit");
           OpenDoor(); 
          
           PickupCollect.hud.enabled = false;
         }
-        else if(hit.gameObject.CompareTag("houseDoor") && PickupCollect.pickupAmount < 4)
+        else if(hit.gameObject.CompareTag("houseDoor") && UnlockDoor.unlockDoor < 1)
         {
             PickupCollect.hud.enabled = true;
 
-            TextHints.message = "I can't go back here yet.";
+            TextHints.message = "The door is locked. I need to find a key.";
 
             TextHints.textOn = true;
         }
@@ -128,6 +128,14 @@ public class PlayerCollisions : MonoBehaviour
         if(coll.gameObject.CompareTag("pickup"))
         {
             PickupCollect.pickupAmount++;
+
+            audio.PlayOneShot(pickupCollectSound);
+
+            Destroy(coll.gameObject);
+        }
+        if (coll.gameObject.CompareTag("key"))
+        {
+            UnlockDoor.unlockDoor++;
 
             audio.PlayOneShot(pickupCollectSound);
 

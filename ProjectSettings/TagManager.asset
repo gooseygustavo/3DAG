@@ -8,6 +8,7 @@ TagManager:
   - houseDoor
   - pickup
   - water
+  - key
   layers:
   - Default
   - TransparentFX
