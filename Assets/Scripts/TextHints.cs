@@ -3,48 +3,50 @@ using UnityEngine.UI;
 
 public class TextHints : MonoBehaviour
 {
-    // Text hint logic
-    public static string message; // Message content
-
-    static Text textHint; // Onscreen text object
-
+    public static string message;
     public static bool textOn;
 
+    [SerializeField] private float textOnTime = 5.0f;
+
+    private Text textHint;
     private float timer = 0.0f;
+    private string lastMessage = "";
 
-    [SerializeField] float textOnTime = 5.0f;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Awake()
     {
         textHint = GetComponent<Text>();
-
-        timer = 0.0f;
-
+        if (textHint != null)
+        {
+            textHint.text = "";
+            textHint.enabled = false;
+        }
         textOn = false;
-
-        textHint.text = "";
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        if(textOn)
+        if (textHint == null) return;
+
+        if (textOn)
         {
+            // Restart the timer if a new hint message comes in
+            if (message != lastMessage)
+            {
+                lastMessage = message;
+                timer = 0.0f;
+            }
+
             textHint.enabled = true;
-
-            textHint.text = message;
-
+            textHint.text = message ?? "";
             timer += Time.deltaTime;
-        }
-        
-        if(timer >= textOnTime)
-        {
-            textOn = false;
 
-            textHint.enabled = false;
-
-            timer = 0.0f;
+            if (timer >= textOnTime)
+            {
+                textOn = false;
+                textHint.enabled = false;
+                timer = 0.0f;
+                lastMessage = "";
+            }
         }
     }
 }

@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HintSphereTrigger : MonoBehaviour
 {
     [TextArea]
-    [SerializeField] private string hintMessage = "Something I need is nearby. I should look around.";
+    [SerializeField] private string hintMessage = "One of my supplies is nearby. I need to look around!";
     [SerializeField] private string finalMessage = "This should be everything I need. I can go back home now.";
     [SerializeField] private int maxPickupsRequired = 4;
     [SerializeField] private bool usePickupLimit = false;
